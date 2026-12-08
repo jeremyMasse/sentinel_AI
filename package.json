@@ -1,1 +1,18 @@
-{"name":"sentinel-ai","version":"0.1.0","private":true,"description":"Incident intelligence demonstration","scripts":{"build":"node build.cjs","start":"node server.cjs","test":"node --test tests/*.test.cjs"},"engines":{"node":">=20"}}
+{
+  "name": "sentinel-ai",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Incident intelligence demonstration",
+  "scripts": {
+    "build": "node build.cjs",
+    "start": "node server.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "lab": "node lab/web.cjs",
+    "lab:run": "node lab/runner.cjs",
+    "lab:evaluate": "node lab/evaluate.cjs",
+    "lab:build": "node lab/build.cjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

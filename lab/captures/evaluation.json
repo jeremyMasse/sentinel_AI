@@ -1,0 +1,79 @@
+{
+  "runs": 12,
+  "correct": 12,
+  "accuracy": 1,
+  "cases": [
+    {
+      "scenario": "sql",
+      "expected": "db",
+      "predicted": "db",
+      "correct": true
+    },
+    {
+      "scenario": "cache",
+      "expected": "cache",
+      "predicted": "cache",
+      "correct": true
+    },
+    {
+      "scenario": "queue",
+      "expected": "worker",
+      "predicted": "worker",
+      "correct": true
+    },
+    {
+      "scenario": "healthy",
+      "expected": null,
+      "predicted": null,
+      "correct": true
+    },
+    {
+      "scenario": "sql",
+      "expected": "db",
+      "predicted": "db",
+      "correct": true
+    },
+    {
+      "scenario": "cache",
+      "expected": "cache",
+      "predicted": "cache",
+      "correct": true
+    },
+    {
+      "scenario": "queue",
+      "expected": "worker",
+      "predicted": "worker",
+      "correct": true
+    },
+    {
+      "scenario": "healthy",
+      "expected": null,
+      "predicted": null,
+      "correct": true
+    },
+    {
+      "scenario": "sql",
+      "expected": "db",
+      "predicted": "db",
+      "correct": true
+    },
+    {
+      "scenario": "cache",
+      "expected": "cache",
+      "predicted": "cache",
+      "correct": true
+    },
+    {
+      "scenario": "queue",
+      "expected": "worker",
+      "predicted": "worker",
+      "correct": true
+    },
+    {
+      "scenario": "healthy",
+      "expected": null,
+      "predicted": null,
+      "correct": true
+    }
+  ]
+}
