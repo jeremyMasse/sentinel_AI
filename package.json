@@ -1,0 +1,1 @@
+{"name":"sentinel-ai","version":"0.1.0","private":true,"description":"Incident intelligence demonstration","scripts":{"build":"node build.cjs","start":"node server.cjs","test":"node --test tests/*.test.cjs"},"engines":{"node":">=20"}}
