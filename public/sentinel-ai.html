@@ -12,7 +12,7 @@
 <section class="panel"><h2>Topologie des services</h2><p class="tiny">Gateway → API → PostgreSQL / Worker</p><div id="services"></div></section>
 <section class="panel"><h2>Événements corrélés</h2><div class="logs" id="logs"></div></section><section class="panel"><h2>Pipeline d'analyse</h2><div class="pipeline" id="pipeline"></div></section>
 <section class="panel diagnosis" id="diagnosis" aria-live="polite"><div class="eyebrow">02 / Diagnostic</div><h2 style="margin-top:8px">En attente d'analyse</h2><p>Le moteur statistique classera les services suspects et affichera les preuves.</p></section><section class="panel"><h2>Hypothèses classées</h2><div id="ranks"><p>Les scores seront calculés après lancement.</p></div><p class="tiny">Score heuristique relatif, pas une probabilité calibrée.</p></section></div>
-<footer>Prototype de Jérémy Massé · Moteur robuste médiane/MAD + corrélation temporelle et dépendances. Les scénarios sont synthétiques. Le diagnostic local est calculé sans LLM ; aucun correctif n'est exécuté. Le module LLM optionnel est fourni séparément côté serveur.</footer></main>
+<footer>Prototype de Jérémy Massé · Moteur robuste médiane/MAD + corrélation temporelle et dépendances. Les scénarios sont synthétiques. Le diagnostic local est calculé sans LLM ; aucun correctif n'est exécuté. Le laboratoire V2 propose un agent Ollama local facultatif, sans API payante.</footer></main>
 <script>const SERVICES = [
   {id:'gateway', label:'API Gateway', deps:['api']},
   {id:'api', label:'ExtraPilot API', deps:['db','queue']},

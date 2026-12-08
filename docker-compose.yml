@@ -35,8 +35,8 @@ services:
       LAB_HOST: 0.0.0.0
       GATEWAY_URL: http://gateway:4100
       OTLP_TRACES_URL: http://collector:4318/v1/traces
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      OLLAMA_URL: http://ollama:11434
       SENTINEL_ADMIN_TOKEN: ${SENTINEL_ADMIN_TOKEN:-}
     depends_on: [gateway, api, db, cache, worker, collector]
   prometheus:
@@ -47,3 +47,11 @@ services:
     image: otel/opentelemetry-collector:0.128.0
     command: ['--config=/etc/otelcol/config.yaml']
     volumes: ['./lab/otel.yml:/etc/otelcol/config.yaml:ro']
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ['local-ai']
+    environment:
+      OLLAMA_NO_CLOUD: '1'
+    volumes: ['ollama-models:/root/.ollama']
+volumes:
+  ollama-models:

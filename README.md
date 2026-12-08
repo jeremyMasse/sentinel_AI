@@ -1,6 +1,6 @@
 # Sentinel AI — AIOps incident intelligence (prototype)
 
-An independent portfolio project by Jérémy Massé. Three synthetic incidents, an actual robust statistical detector (median/MAD, 2 consecutive samples above threshold), evidence-based root-cause ranking and an optional live OpenAI analysis. The demo never connects to real ExtraPilot services.
+An independent portfolio project by Jérémy Massé. Three synthetic incidents, an actual robust statistical detector (median/MAD, 2 consecutive samples above threshold), evidence-based root-cause ranking and an optional local Ollama agent in the V2 lab. The demo never connects to real ExtraPilot services.
 
 ## Start
 
@@ -14,7 +14,7 @@ Open http://localhost:3000. Alternatively open public/sentinel-ai.html directly;
 
 ## Architecture
 
-Synthetic telemetry → robust anomaly detector → temporal/dependency correlation → ranked causal hypotheses + playbook suggestions → optional LLM synthesis from explicit evidence → human validation.
+Synthetic telemetry → robust anomaly detector → temporal/dependency correlation → ranked causal hypotheses + playbook suggestions → human validation.
 
 The scores are heuristics, not calibrated probabilities. Synthetic data is deterministic to enable reproducible tests. This is not a production observability system.
 
@@ -25,15 +25,9 @@ Copy public/sentinel-ai.html to your Next.js project's public/sentinel-ai.html. 
 Suggested project title: "Sentinel AI — Diagnostic intelligent d’incidents".
 Suggested description: "Prototype AIOps qui détecte les anomalies, corrèle métriques et logs, classe les causes probables et recommande des vérifications. Trois scénarios reproductibles et une architecture d'analyse LLM optionnelle."
 
-## Optional real LLM analysis (private API)
+## No model required
 
-Configure OPENAI_API_KEY, OPENAI_MODEL (an available model ID for your account), and a strong SENTINEL_ADMIN_TOKEN as server-side environment variables (never NEXT_PUBLIC). Start the server and call:
-```sh
-curl -X POST http://localhost:3000/api/llm/sql -H "Authorization: Bearer $SENTINEL_ADMIN_TOKEN"
-```
-Other scenario IDs: queue, cache. Live calls incur provider charges. The endpoint rejects missing configuration and invalid tokens, limits concurrent calls and enforces a ten-second cooldown; it only accepts predefined synthetic scenarios. Keep it private; production deployment needs robust identity, per-user budgets, a distributed rate limiter, HTTPS, and abuse protection. No secrets go to the browser. Actual LLM synthesis has not been tested against a paid API.
-
-GET /api/analyze/sql returns the deterministic analysis without model fees. GET /health shows configuration availability only.
+`GET /api/analyze/sql` returns the deterministic analysis without model fees. `GET /health` reports the status. The V1 paid provider endpoint was removed; the V2 optional local Ollama agent is described below.
 
 ## Roadmap (not implemented)
 
@@ -86,10 +80,31 @@ docker compose down
 
 Each role exposes Prometheus counters at `/metrics`, including cumulative request duration, requests, errors, instantaneous queue depth. PromQL example: `rate(sentinel_requests_total[1m])`. W3C-style trace context propagates across all HTTP calls. The runner optionally exports measured spans to an OTLP/HTTP JSON receiver (`OTLP_TRACES_URL`; Compose config uses an OpenTelemetry Collector debug exporter). This is manual minimal instrumentation, not the OpenTelemetry SDK. The local execution path is tested; Docker/Prometheus/Collector runtime was not available in the development environment, so their configuration requires a real Docker check. Only the local UI and Prometheus ports are published; do not expose the lab or internal control routes to the internet.
 
-## Real LLM investigation (optional, local only)
+## Optional local AI — Ollama (no external API key)
 
-Set `OPENAI_API_KEY`, `OPENAI_MODEL` and a long random `SENTINEL_ADMIN_TOKEN` in your environment (or a local `.env` for `docker compose`). Never commit your API key. Start the lab, run an experiment, and enter the admin token in the local UI, then click **Lancer l'enquête IA**. An actual Responses API call uses tool calling: `compare_metrics`, `inspect_spans`, `inspect_trace`. The model is not passed the injected scenario or expected cause. It chooses read-only tools, and the UI displays each call and returned evidence. Server limits: 5 model rounds, 20 tool calls, 90 seconds, one run at once, 15-second cooldown. The agent cannot run arbitrary commands, modify infrastructure or execute fixes. Provider usage is billed separately. Mock-provider test validates tool-call roundtrip; no real API call has been made without credentials. A model's claims still require human validation.
+By default, `npm run lab` uses only the measured diagnostic engine. It does not call an AI model or require any API key. The public portfolio replay is also fully independent of AI services.
+
+To add a free local model, install [Ollama](https://ollama.com/download) and start it. Download a tool-capable model (Qwen3 4B is a reasonable starting point; disk, RAM and speed depend on your computer):
+
+```sh
+ollama pull qwen3:4b
+# macOS / Linux
+OLLAMA_MODEL=qwen3:4b npm run lab
+```
+
+On Windows PowerShell, use `$env:OLLAMA_MODEL = 'qwen3:4b'; npm run lab`. The model is disabled until explicitly selected. Open http://127.0.0.1:3001, run an experiment, and click **Lancer l'enquête IA**. No API key or account with a paid model provider is needed for local inference. Optionally set `SENTINEL_ADMIN_TOKEN` to require a local admin token.
+
+For Docker, the optional `local-ai` profile runs Ollama in its own local container, without publishing its port:
+
+```sh
+docker compose --profile local-ai up -d --build
+docker compose exec ollama ollama pull qwen3:4b
+# Set OLLAMA_MODEL=qwen3:4b in a local .env, then recreate the lab service:
+docker compose --profile local-ai up -d --force-recreate lab
+```
+
+Native local Ollama has a default endpoint at `http://127.0.0.1:11434`; this project also accepts the Docker service `http://ollama:11434`. Remote URLs and cloud model names are rejected and redirects are disabled. Keep Ollama in local-only mode (`OLLAMA_NO_CLOUD=1`, see [Ollama FAQ](https://docs.ollama.com/faq)). The agent uses Ollama's native `/api/chat` tool calling: `compare_metrics`, `inspect_spans`, `inspect_trace`. It never receives the expected root cause; tool calls and responses are recorded. Limits: 5 model rounds, 20 tool calls, 180 seconds, one run at once, 15-second cooldown. No arbitrary commands or automated remediation. The deterministic diagnostic remains usable even if Ollama is unavailable or unable to finish. The integration was tested against a mock daemon, not an actual downloaded model. Local model inference uses your own hardware and electricity; it is not hosted for visitors by Vercel.
 
 ## Reproducibility and limitations
 
-Measured captures are from these controlled experiments; timestamps and performance vary by machine, and they contain no real users. The p95 is illustrative with only 16 requests per phase. The trace exporter is optional. No database persistence, production CI/CD, authentication for multi-user workloads, distributed rate limiting, or automated remediation is claimed. Next improvements: test Docker/OTLP in CI, PostgreSQL and Redis adapters, larger fault benchmark with unknown combinations, and authenticated hosted LLM demo with cost limits.
+Measured captures are from these controlled experiments; timestamps and performance vary by machine, and they contain no real users. The p95 is illustrative with only 16 requests per phase. The trace exporter is optional. No database persistence, production CI/CD, authentication for multi-user workloads, distributed rate limiting, or automated remediation is claimed. Next improvements: test Docker/OTLP in CI, PostgreSQL and Redis adapters, larger fault benchmark with unknown combinations, and larger local LLM evaluation against real incident traces.
