@@ -7,7 +7,7 @@ function send(res,status,value){res.writeHead(status,{'Content-Type':'applicatio
 function auth(req){if(!token)return false;const a=Buffer.from(req.headers.authorization||''),b=Buffer.from('Bearer '+token);return a.length===b.length&&crypto.timingSafeEqual(a,b);}
 const server=http.createServer(async(req,res)=>{
  const url=new URL(req.url,'http://localhost');
- if(req.method==='GET'&&url.pathname==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"});return res.end(fs.readFileSync(path.join(__dirname,'../public/sentinel-ai-lab.html')));}
+ if(req.method==='GET'&&['/','/sentinel-ai.html'].includes(url.pathname)){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"});return res.end(fs.readFileSync(path.join(__dirname,'../public',url.pathname==='/'?'sentinel-ai-lab.html':'sentinel-ai.html')));}
  if(req.method==='GET'&&url.pathname==='/api/lab/status')return send(res,200,{live:true,llmConfigured:!!(token&&process.env.OPENAI_API_KEY&&process.env.OPENAI_MODEL)});
  const origin=req.headers.origin;if(origin&&origin!==`http://${req.headers.host}`&&origin!==`https://${req.headers.host}`)return send(res,403,{error:'Origin refused'});
  if(req.method!=='POST')return send(res,404,{error:'Not found'});
